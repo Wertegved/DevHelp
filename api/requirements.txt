@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+SQLAlchemy[asyncio]
+asyncpg
+pydantic
+pydantic-settings
+Authlib
+itsdangerous
+httpx
+PyJWT
+cloudinary
+pillow
+pypdf
+python-multipart
