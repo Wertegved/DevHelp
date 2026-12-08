@@ -10,7 +10,7 @@ class Settings(BaseSettings):
     # core
     database_url: str = "postgresql+asyncpg://devhelp:devhelp@localhost:5432/devhelp"
     secret_key: str = "change-me"
-    base_url: str = "http://localhost:8000"  # public URL; used to build the OAuth redirect URI
+    base_url: str = "https://devhelp-pzox.onrender.com"  # public URL; used to build the OAuth redirect URI
     frontend_url: str = ""  # optional separate frontend origin; empty keeps same-origin redirects
     cookie_secure: bool = False  # True behind HTTPS
     cookie_samesite: Literal["lax", "strict", "none"] = "lax"
