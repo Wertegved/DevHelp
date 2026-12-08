@@ -77,3 +77,10 @@ canvas{width:100%;touch-action:none;border:1.5px solid var(--bd);border-radius:1
 .bnav button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:0;font-size:.7rem;padding:.5rem .1rem;min-height:58px;background:none;color:var(--mu)}.bnav button.on{color:var(--pri)}
 .top{padding:.6rem 1rem}main{padding:.3rem 1rem 90px}.chatwrap,.chatwrap.wp{grid-template-columns:1fr;grid-template-rows:auto 1fr;height:calc(100dvh - 160px)}.convs{flex-direction:row}.conv{min-width:190px;width:auto}.m{max-width:90%}.cats{grid-template-columns:1fr}.stp{grid-template-columns:1fr 1fr;row-gap:1rem}.stp li::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* developer role box follows the theme */
+.role.dev .tag.t-dev{background:rgba(255,255,255,.14);color:#e8eef9}.role.dev .err{color:#ff9b92}
+[data-theme=dark] .role.dev{background:#dfe6f7;color:#0d1726}[data-theme=dark] .role.dev .muted{color:#44536d}
+[data-theme=dark] .role.dev button:not(.pri){color:#0d1726;border-color:#9aa8c6}[data-theme=dark] .role.dev button:not(.pri):hover{background:rgba(13,23,38,.07)}
+[data-theme=dark] .role.dev button.pri{background:#0d1726;color:#fff;border-color:#0d1726}[data-theme=dark] .role.dev .tag.t-dev{background:rgba(13,23,38,.1);color:#0d1726}[data-theme=dark] .role.dev .err{color:#b42318}
+.role{transition:background .2s,color .2s}
