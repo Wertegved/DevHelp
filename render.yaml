@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: devhelp-api
+    name: devhelp-backend
     runtime: docker
     plan: free
     dockerfilePath: ./api/Dockerfile
@@ -12,7 +12,7 @@ services:
       - key: SECRET_KEY
         generateValue: true
       - key: BASE_URL
-        value: https://devhelp-api.onrender.com
+        value: https://devhelp-backend.onrender.com
       - key: FRONTEND_URL
         value: https://devhelp-frontend.onrender.com
       - key: COOKIE_SECURE
