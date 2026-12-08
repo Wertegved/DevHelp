@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: devhelp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: devhelp
+      POSTGRES_PASSWORD: devhelp
+      POSTGRES_DB: devhelp
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - devhelp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U devhelp -d devhelp"]
+      interval: 5s
+      retries: 10
+volumes:
+  devhelp_pgdata:
