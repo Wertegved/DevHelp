@@ -24,8 +24,9 @@ services:
       - key: ENABLE_DEMO
         value: "false"
 
-  - type: static
+  - type: web
     name: devhelp-frontend
+    runtime: static
     staticPublishPath: ./frontend
     routes:
       - type: rewrite
