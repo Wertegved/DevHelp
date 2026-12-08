@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevHelp – know what they want before you build</title><link rel="stylesheet" href="css/styles.css"></head><body>
+<div class="land">
+<div class="lt"><span class="logo">DevHelp</span><button id="th" aria-label="Toggle light or dark theme">Theme</button></div>
+<section class="hero"><div><h1>Know what your customer wants before you write a line of code.</h1>
+<p class="muted">DevHelp connects customers with web and app developers. Its AI reads each conversation, separates what is decided from what is vague or missing, and writes the questions to ask next. It never guesses.</p></div>
+<div class="card"><div class="bubble">“Build a modern website quickly.”</div>
+<div class="demo-a"><b>Confirmed</b><br>Website for a bakery</div><div class="demo-v"><b>Vague</b><br>“Modern” and “quickly” have no detail</div><div class="demo-m"><b>Missing</b><br>Pages, ordering flow, deadline</div>
+<p class="muted">Next question: which pages must the site have?</p></div></section>
+<section class="paths"><div class="card"><h2>I need something built</h2><p class="muted">Customer</p><div class="btns"><button class="pri" data-a="signup" data-r="customer">Customer sign up</button><button data-a="signin" data-r="customer">Customer sign in</button><button data-demo="c1">Try the demo customer account</button></div></div>
+<div class="card"><h2>I build things</h2><p class="muted">Developer</p><div class="btns"><button class="pri" data-a="signup" data-r="developer">Developer sign up</button><button data-a="signin" data-r="developer">Developer sign in</button><button data-demo="d1">Try the demo developer account</button></div></div></section>
+<p class="muted" style="margin-top:1.5rem">Simulated project: data stays in this browser and no real payments are made.</p></div>
+<dialog id="dlg"><form id="af" novalidate><h2 id="at"></h2><label for="n" id="nl">Name</label><input id="n" autocomplete="name"><label for="e">Email</label><input id="e" type="email" autocomplete="email"><label for="p">Password</label><input id="p" type="password" autocomplete="current-password">
+<div id="dx"><label for="c">Developer type</label><select id="c"><option value="web">Web Developer</option><option value="app">App Developer</option></select><label for="rt">Average project charge ($)</label><input id="rt" type="number" min="1" value="1000"></div>
+<p class="err" id="er" role="alert"></p><div class="row"><button class="pri" type="submit">Continue</button><button type="button" id="cx">Cancel</button></div></form></dialog>
+<script src="js/store.js"></script><script>
+const $=s=>document.querySelector(s);let mode,role;
+const th=$('#th');th.onclick=()=>DB.theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+function go(i){DB.login(i);location.href='app.html'}
+const sess=DB.session();if(sess){const b=document.createElement('p');b.innerHTML='You are signed in. <a href="app.html">Go to your dashboard</a>';$('.lt').after(b)}
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>go(b.dataset.demo));
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{mode=b.dataset.a;role=b.dataset.r;$('#at').textContent=(role==='customer'?'Customer ':'Developer ')+(mode==='signup'?'sign up':'sign in');
+ $('#n').style.display=$('#nl').style.display=$('#dx').style.display='none';if(mode==='signup'){$('#n').style.display=$('#nl').style.display='';if(role==='developer')$('#dx').style.display=''}
+ $('#er').textContent='';$('#dlg').showModal()});
+$('#cx').onclick=()=>$('#dlg').close();
+$('#af').onsubmit=e=>{e.preventDefault();const n=$('#n').value.trim(),em=$('#e').value.trim().toLowerCase(),pw=$('#p').value,S=DB.get(),er=$('#er');
+ if(!/^\S+@\S+\.\S+$/.test(em))return er.textContent='Enter a valid email address.';if(pw.length<6)return er.textContent='Password must be at least 6 characters.';
+ const ex=S.users.find(u=>u.email===em);
+ if(mode==='signin'){if(!ex||ex.password!==pw)return er.textContent='Email or password is incorrect.';if(ex.role!==role)return er.textContent='This account is a '+ex.role+' account. Use the '+ex.role+' sign in.';return go(ex.id)}
+ if(n.length<2)return er.textContent='Enter your name.';if(ex)return er.textContent='An account with this email already exists. Sign in instead.';
+ const rate=Number($('#rt').value);if(role==='developer'&&!(rate>0))return er.textContent='Enter an average charge above 0.';
+ const u={id:DB.id(role[0]),role,name:n,email:em,password:pw,phone:'',bio:'',company:'',created:Date.now()};
+ if(role==='developer')Object.assign(u,{category:$('#c').value,rate,available:true,rating:0,ratingCount:0});
+ DB.update(s=>s.users.push(u));go(u.id)};
+</script></body></html>

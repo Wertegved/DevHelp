@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DevHelp</title><link rel="stylesheet" href="css/styles.css"></head><body>
+<div id="app"></div><div id="toast" hidden role="status"></div>
+<dialog id="draw"><h2>Draw for the developer</h2><canvas id="cv" width="640" height="400"></canvas>
+<div class="row" style="margin-top:.6rem"><input type="color" id="col" value="#000000" style="width:56px" aria-label="Colour"><select id="sz" style="width:auto" aria-label="Brush size"><option value="2">Thin</option><option value="5" selected>Medium</option><option value="12">Thick</option></select><button id="era">Eraser</button><button id="clr">Clear</button><span class="grow"></span><button id="dc">Cancel</button><button class="pri" id="ds">Send drawing</button></div></dialog>
+<script src="js/store.js"></script><script src="js/ai.js"></script><script src="js/app.js"></script></body></html>
