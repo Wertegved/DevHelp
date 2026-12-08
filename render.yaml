@@ -20,7 +20,7 @@ services:
       - key: COOKIE_SAMESITE
         value: none
       - key: ALLOW_ORIGINS
-        value: '["https://devhelp-frontend.onrender.com"]'
+        value: '["https://devhelp-pzox.onrender.com]'
       - key: ENABLE_DEMO
         value: "false"
 
