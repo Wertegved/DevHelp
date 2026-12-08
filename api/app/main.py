@@ -47,6 +47,8 @@ if settings.allow_origins:
                        allow_methods=["*"], allow_headers=["*"])
 
 
+
+
 @app.middleware("http")
 async def validate_mutation_origin(
     request: Request, call_next: RequestResponseEndpoint
