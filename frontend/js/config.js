@@ -1,1 +1,1 @@
-window.DEVHELP_API_URL = 'http://localhost:8000';
+window.DEVHELP_API_URL = 'https://devhelp-pzox.onrender.com';
