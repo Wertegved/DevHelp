@@ -23,3 +23,13 @@ Open the developer demo, then the Bakery website chat, and run the analyzer (it 
 - Data lives in Postgres and files in Cloudinary. The browser keeps only the theme.
 - Chat and status refresh by polling every 4 s while the Chat page is visible.
 - Fonts load from Google Fonts. Add it to your CSP if you set one.
+
+## Render deployment
+
+`render.yaml` defines a Docker API Web Service and a Static Site. Create a Render PostgreSQL database separately, then provide its internal URL as `DATABASE_URL` when Render prompts for it. Use the `postgresql+asyncpg://` scheme.
+
+The Render service names in `render.yaml` set the expected origins. If Render assigns different URLs, update `BASE_URL`, `FRONTEND_URL`, `ALLOW_ORIGINS`, and `frontend/js/config.js` to match. Add `<BASE_URL>/auth/google/callback` to the Google OAuth client's authorized redirect URIs.
+
+Set `GROQ_API_KEY` on the API Web Service to enable analysis. Google sign-in also requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; file uploads require the Cloudinary credentials. Keep `ENABLE_DEMO=false` on a public deployment.
+
+The default `onrender.com` origins may be treated as third-party cookies by browsers. The API uses `SameSite=None; Secure` and credentialed CORS for this setup, but browser privacy settings can still block sessions. A custom domain for both services is more reliable.

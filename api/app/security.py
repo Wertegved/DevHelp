@@ -25,7 +25,7 @@ def set_session(resp: Response, user_id: uuid.UUID) -> None:
         max_age=settings.session_days * 86400,
         httponly=True,
         secure=settings.cookie_secure,
-        samesite="lax",  # blocks cross-site POSTs, which is our CSRF defence
+        samesite=settings.cookie_samesite,
         path="/",
     )
 

@@ -2,9 +2,11 @@ import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.sessions import SessionMiddleware
 
 from .config import settings
@@ -43,6 +45,18 @@ app.add_middleware(SessionMiddleware, secret_key=settings.secret_key, session_co
 if settings.allow_origins:
     app.add_middleware(CORSMiddleware, allow_origins=settings.allow_origins, allow_credentials=True,
                        allow_methods=["*"], allow_headers=["*"])
+
+
+@app.middleware("http")
+async def validate_mutation_origin(
+    request: Request, call_next: RequestResponseEndpoint
+) -> Response:
+    if settings.allow_origins and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("origin")
+        if origin and origin not in settings.allow_origins:
+            return JSONResponse({"detail": "Origin not allowed"}, status_code=403)
+    return await call_next(request)
+
 
 for r in (auth.router, users.router, projects.router, messages.router, analysis.router, reports.router):
     app.include_router(r)

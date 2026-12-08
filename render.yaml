@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: devhelp-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BASE_URL
+        value: https://devhelp-api.onrender.com
+      - key: FRONTEND_URL
+        value: https://devhelp-frontend.onrender.com
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: ALLOW_ORIGINS
+        value: '["https://devhelp-frontend.onrender.com"]'
+      - key: ENABLE_DEMO
+        value: "false"
+
+  - type: static
+    name: devhelp-frontend
+    staticPublishPath: ./frontend
+    routes:
+      - type: rewrite
+        source: /app
+        destination: /app.html

@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -10,7 +11,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://devhelp:devhelp@localhost:5432/devhelp"
     secret_key: str = "change-me"
     base_url: str = "http://localhost:8000"  # public URL; used to build the OAuth redirect URI
+    frontend_url: str = ""  # optional separate frontend origin; empty keeps same-origin redirects
     cookie_secure: bool = False  # True behind HTTPS
+    cookie_samesite: Literal["lax", "strict", "none"] = "lax"
     session_days: int = 7
     allow_origins: list[str] = []  # only needed if the frontend is served from another origin
     frontend_dir: str = "../frontend"

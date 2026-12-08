@@ -123,7 +123,8 @@ async def google_callback(request: Request, db: AsyncSession = Depends(get_db)):
         user.picture = info["picture"]
     await db.commit()
 
-    resp = RedirectResponse("/app", status_code=303)
+    target = f"{settings.frontend_url.rstrip('/')}/app" if settings.frontend_url else "/app"
+    resp = RedirectResponse(target, status_code=303)
     set_session(resp, user.id)
     return resp
 

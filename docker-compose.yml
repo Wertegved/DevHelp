@@ -9,7 +9,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5433:5432"   # localhost only; delete this block if you don't need psql from the host
+      - "127.0.0.1:5432:5432"   # localhost only; delete this block if you don't need psql from the host
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -29,7 +29,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "8000:8000"
     volumes:
       - ./frontend:/srv/frontend:ro   # edit the frontend without rebuilding the image
 

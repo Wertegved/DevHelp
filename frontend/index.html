@@ -15,7 +15,7 @@
 <section class="how"><div><h3>Customers describe it</h3><p class="muted">In plain words, with optional files and drawings.</p></div><div><h3>DevHelp spots the gaps</h3><p class="muted">Decided, vague, missing and conflicting details are kept apart.</p></div><div><h3>Developers ask, then build</h3><p class="muted">One clean requirements brief, only when it is ready.</p></div></section></div>
 <dialog id="dlg"><form id="af" novalidate><h2 id="at"></h2><p class="muted" id="as"></p><div id="dx"><label for="c">Developer type</label><select id="c"><option value="web">Web Developer</option><option value="app">App Developer</option></select><label for="rt">Average project charge ($)</label><input id="rt" type="number" min="1" value="1000"></div>
 <p class="err" id="er" role="alert"></p><div class="row" style="margin-top:.6rem"><button class="pri grow gbtn" type="submit"><svg viewBox="0 0 48 48"><path fill="#ffc107" d="M43.6 20H24v8h11.3A12 12 0 1 1 24 12c3 0 5.8 1.2 7.9 3.1l5.7-5.7A20 20 0 1 0 44 24c0-1.3-.1-2.7-.4-4z"/><path fill="#ff3d00" d="M6.3 14.7l6.6 4.8A12 12 0 0 1 24 12c3 0 5.8 1.2 7.9 3.1l5.7-5.7A20 20 0 0 0 6.3 14.7z"/><path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2A12 12 0 0 1 12.7 28l-6.6 5.1A20 20 0 0 0 24 44z"/><path fill="#1976d2" d="M43.6 20H24v8h11.3a12 12 0 0 1-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.7-.4-4z"/></svg>Continue with Google</button><button type="button" id="cx">Cancel</button></div></form></dialog>
-<script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/api.js"></script><script>
+<script src="js/store.js"></script><script src="js/ui.js"></script><script src="js/config.js"></script><script src="js/api.js"></script><script>
 const $=s=>document.querySelector(s);let mode,role;$('#logo').innerHTML=LOGO;
 const paint=()=>$('#th').innerHTML=I(document.documentElement.dataset.theme==='dark'?'sun':'moon');paint();
 $('#th').onclick=()=>{DB.theme(document.documentElement.dataset.theme==='dark'?'light':'dark');paint()};
@@ -28,5 +28,5 @@ document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{mode=b.dataset.a
 $('#cx').onclick=()=>$('#dlg').close();
 $('#af').onsubmit=e=>{e.preventDefault();const p={role,mode};
  if(mode==='signup'&&role==='developer'){const r=Number($('#rt').value);if(!(r>0))return $('#er').textContent='Enter an average charge above 0.';p.category=$('#c').value;p.rate=r}
- location.href='/auth/google/login?'+new URLSearchParams(p)};
+ location.href=apiUrl('/auth/google/login?'+new URLSearchParams(p))};
 </script></body></html>
