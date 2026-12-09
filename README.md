@@ -14,6 +14,8 @@ Vanilla HTML/CSS/JS client (`frontend/`) + FastAPI/Postgres backend (`api/`). Th
 2. `docker compose up --build`
 3. Open http://localhost:8000
 
+On localhost, the frontend automatically uses the same-origin Docker API. Deployed pages use the Render API URL configured in `frontend/js/config.js`.
+
 ## Demo accounts (local only)
 The demo buttons on the landing page call `POST /auth/demo/{c1|c2|d1..d6}`. The server returns **404 unless `ENABLE_DEMO=true` is in `.env`**
 (it is `true` in `.env.example`). Restart the API after changing `.env`. Never enable it in production.
@@ -35,7 +37,7 @@ Payments store a reference number and timestamp. New columns are added automatic
 
 `render.yaml` defines a Docker API Web Service and a Static Site. Create a Render PostgreSQL database separately, then provide its internal URL as `DATABASE_URL` when Render prompts for it. Use the `postgresql+asyncpg://` scheme.
 
-The Render service names in `render.yaml` set the expected origins. If Render assigns different URLs, update `BASE_URL`, `FRONTEND_URL`, `ALLOW_ORIGINS`, and `frontend/js/config.js` to match. Add `<BASE_URL>/auth/google/callback` to the Google OAuth client's authorized redirect URIs.
+The Render service names in `render.yaml` set the expected origins. If Render assigns different URLs, update `BASE_URL`, `FRONTEND_URL`, `ALLOW_ORIGINS`, and the deployed API URL in `frontend/js/config.js` to match. Add `<BASE_URL>/auth/google/callback` to the Google OAuth client's authorized redirect URIs.
 
 Set `GROQ_API_KEY` on the API Web Service to enable analysis. Google sign-in also requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; file uploads require the Cloudinary credentials. Keep `ENABLE_DEMO=false` on a public deployment.
 
