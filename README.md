@@ -39,6 +39,6 @@ Payments store a reference number and timestamp. New columns are added automatic
 
 The Render service names in `render.yaml` set the expected origins. If Render assigns different URLs, update `BASE_URL`, `FRONTEND_URL`, `ALLOW_ORIGINS`, and the deployed API URL in `frontend/js/config.js` to match. Add `<BASE_URL>/auth/google/callback` to the Google OAuth client's authorized redirect URIs.
 
-Set `GROQ_API_KEY` on the API Web Service to enable analysis. Google sign-in also requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`; file uploads require the Cloudinary credentials. Keep `ENABLE_DEMO=false` on a public deployment.
+Set `GROQ_API_KEY` on the API Web Service to enable analysis. Google sign-in requires `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the API, plus a Google OAuth Web client with `<BASE_URL>/auth/google/callback` registered as an authorized redirect URI. Set both variables in local `.env` or the Render API service; never put the secret in frontend code. File uploads require the Cloudinary credentials. Keep `ENABLE_DEMO=false` on a public deployment.
 
 The default `onrender.com` origins may be treated as third-party cookies by browsers. The API uses `SameSite=None; Secure` and credentialed CORS for this setup, but browser privacy settings can still block sessions. A custom domain for both services is more reliable.

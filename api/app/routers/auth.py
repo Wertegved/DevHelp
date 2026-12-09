@@ -33,7 +33,7 @@ oauth.register(
 )
 
 ERRORS = {
-    "not_configured": "Google sign-in is not configured on this server.",
+    "not_configured": "Google sign-in is not configured. Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET on this server.",
     "bad_request": "That sign-in request was invalid. Please start again.",
     "session_expired": "Your sign-in session expired. Please start again.",
     "google_failed": "Google sign-in failed. Please try again.",
@@ -62,7 +62,7 @@ async def google_login(
     category: Category | None = None,  # developer signup only
     rate: float | None = Query(None, gt=0, le=10_000_000),  # developer signup only
 ):
-    if not settings.google_client_id:
+    if not settings.google_client_id or not settings.google_client_secret:
         return error_page("not_configured", 503)
     if mode == "signup" and role == Role.developer and (category is None or rate is None):
         return error_page("bad_request")
