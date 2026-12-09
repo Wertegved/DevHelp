@@ -98,6 +98,12 @@ class Project(Base):
     remaining_paid: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     confirm_c: Mapped[bool] = mapped_column(sa.Boolean, default=False)
     confirm_d: Mapped[bool] = mapped_column(sa.Boolean, default=False)
+    advance_confirmed: Mapped[bool] = mapped_column(sa.Boolean, default=False, server_default=sa.false())  # developer confirmed the advance and started
+    advance_paid_at: Mapped[datetime | None] = mapped_column(tstamp())
+    advance_txn: Mapped[str] = mapped_column(sa.String(40), default="", server_default="")
+    remaining_paid_at: Mapped[datetime | None] = mapped_column(tstamp())
+    remaining_txn: Mapped[str] = mapped_column(sa.String(40), default="", server_default="")
+    delivered_at: Mapped[datetime | None] = mapped_column(tstamp())
     deliverable: Mapped[str] = mapped_column(sa.Text, default="")
     brief: Mapped[str] = mapped_column(sa.Text, default="")
     analysis: Mapped[dict | None] = mapped_column(JSON_T)  # {"ts": iso, "n": int, "data": {...}}

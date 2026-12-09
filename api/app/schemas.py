@@ -96,6 +96,12 @@ class ProjectOut(Camel):
     remaining_paid: bool
     confirm_c: bool
     confirm_d: bool
+    advance_confirmed: bool = False
+    advance_paid_at: datetime | None = None
+    advance_txn: str = ""
+    remaining_paid_at: datetime | None = None
+    remaining_txn: str = ""
+    delivered_at: datetime | None = None
     deliverable: str
     brief: str  # developers only (empty for customers)
     analysis: dict | None  # developers only
@@ -104,6 +110,11 @@ class ProjectOut(Camel):
     created: datetime
     hidden: Hidden
     other: Counterpart
+
+
+class PayIn(Camel):
+    """Simulated payment. The method is only shown in the receipt; no money moves."""
+    method: Literal["card", "upi", "netbanking"] = "card"
 
 
 class ProjectCreate(Camel):

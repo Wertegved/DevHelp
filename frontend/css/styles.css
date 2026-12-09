@@ -50,7 +50,7 @@ main h2{margin:1.6rem 0 .8rem}.dev{display:flex;flex-direction:column;gap:.7rem;
 .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin-bottom:1rem}.stat div{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:1rem}.stat b{font:700 2rem var(--disp);display:block;line-height:1}
 .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin:.6rem 0 1.1rem}.tabs button{border-radius:99px;min-height:38px}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .empty{text-align:center;padding:2.2rem 1rem;color:var(--mu);border:1.5px dotted var(--bd);border-radius:18px}
-.stp{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;padding:0;margin:.8rem 0}.stp li{position:relative;display:flex;flex-direction:column;gap:.15rem;padding-top:2rem;font-size:.85rem}.stp small{color:var(--mu)}
+.stp{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;padding:0;margin:.8rem 0}.stp li{position:relative;display:flex;flex-direction:column;gap:.15rem;padding-top:2rem;font-size:.85rem}.stp small{color:var(--mu)}
 .stp li::before{content:"";position:absolute;top:11px;left:26px;right:-8px;border-top:2px dotted var(--bd)}.stp li:last-child::before{display:none}.stp li.done::before{border-top:2px solid var(--ok)}
 .nd{position:absolute;top:0;left:0;width:24px;height:24px;border-radius:50%;border:2px dotted var(--mu);display:grid;place-items:center;background:var(--sf)}.nd svg{width:14px;height:14px;stroke-width:3}.done .nd{background:var(--ok);border:0;color:var(--sf)}.cur .nd{border:2px solid var(--pri);box-shadow:0 0 0 4px color-mix(in srgb,var(--pri) 20%,transparent)}
 /* chat */
@@ -84,3 +84,15 @@ canvas{width:100%;touch-action:none;border:1.5px solid var(--bd);border-radius:1
 [data-theme=dark] .role.dev button:not(.pri){color:#0d1726;border-color:#9aa8c6}[data-theme=dark] .role.dev button:not(.pri):hover{background:rgba(13,23,38,.07)}
 [data-theme=dark] .role.dev button.pri{background:#0d1726;color:#fff;border-color:#0d1726}[data-theme=dark] .role.dev .tag.t-dev{background:rgba(13,23,38,.1);color:#0d1726}[data-theme=dark] .role.dev .err{color:#b42318}
 .role{transition:background .2s,color .2s}
+
+/* payment flow */
+.next{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;padding:.8rem 1rem;border-radius:14px;margin:.7rem 0 .2rem;border-left:4px solid var(--mu);background:var(--sf2)}.next b{font:700 1rem var(--disp)}.next p{margin:.15rem 0 0;font-size:.92rem;color:var(--mu)}
+.next.pri{border-left-color:var(--pri);background:color-mix(in srgb,var(--pri) 11%,var(--sf))}.next.ok{border-left-color:var(--ok);background:color-mix(in srgb,var(--ok) 11%,var(--sf))}.next.bad{border-left-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--sf))}
+.next.wait{border-left-style:dotted}.rate-b{min-height:34px;padding:.15rem .6rem}.nxt{margin:.5rem 0;font-weight:600;font-size:.95rem}
+.dv{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:.6rem .8rem;margin:.6rem 0;overflow-wrap:anywhere}.dv p{color:var(--ink)!important;white-space:pre-wrap}.dv a{color:var(--pri);font-weight:600}
+.led{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.6rem}.led>div{background:var(--sf2);border-radius:12px;padding:.6rem .8rem;font-size:.92rem}
+.sum{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.9rem 1rem;border-radius:14px;background:var(--sf2);margin:1rem 0}.sum b{font:800 1.6rem var(--disp);letter-spacing:-.03em}
+.meths{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.meths button.on{border-color:var(--pri);background:color-mix(in srgb,var(--pri) 12%,var(--sf));color:var(--pri)}
+.rc{text-align:center}.rcok{width:56px;height:56px;border-radius:50%;background:var(--ok);color:#fff;display:inline-grid;place-items:center;margin-bottom:.6rem}.rcok svg{width:28px;height:28px;stroke-width:3}
+.rc dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;text-align:left;margin:1rem 0}.rc dt{color:var(--mu)}.rc dd{margin:0;font-weight:600;text-align:right;overflow-wrap:anywhere}
+@media(max-width:860px){.stp{grid-template-columns:1fr 1fr}}

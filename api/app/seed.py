@@ -44,7 +44,8 @@ async def seed_demo(db: AsyncSession) -> None:
                  desc="Website for my bakery.", amount=1200, status=Status.clarifying)
     p3 = Project(customer_id=u["c2"].id, dev_id=u["d1"].id, name="Portfolio site",
                  desc="Photography portfolio with gallery.", amount=900, status=Status.ongoing,
-                 advance_paid=True)
+                 advance_paid=True, advance_confirmed=True, advance_txn="DH-ADV-DEMO0001",
+                 advance_paid_at=now - timedelta(hours=51))
     db.add_all([p1, p3])
     await db.flush()
     h = lambda n: now - timedelta(hours=n)  # noqa: E731

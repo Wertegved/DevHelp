@@ -588,7 +588,69 @@
           "projects"
         ],
         "summary": "Pay Advance",
+        "description": "Customer sends the 50% advance (simulated). Allowed from the start of the chat, so the customer\nis never left without a payment option. Development only begins when the developer confirms receipt.",
         "operationId": "pay_advance_api_v1_projects__pid__advance_post",
+        "parameters": [
+          {
+            "name": "pid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Pid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PayIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{pid}/start": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Start Development",
+        "description": "Developer confirms the advance has been received and begins work.",
+        "operationId": "start_development_api_v1_projects__pid__start_post",
         "parameters": [
           {
             "name": "pid",
@@ -631,6 +693,7 @@
           "projects"
         ],
         "summary": "Deliver",
+        "description": "Developer declares the work finished and sends it to the customer.",
         "operationId": "deliver_api_v1_projects__pid__deliver_post",
         "parameters": [
           {
@@ -697,6 +760,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/PayIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1711,6 +1791,23 @@
         ],
         "title": "MessageOut"
       },
+      "PayIn": {
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "card",
+              "upi",
+              "netbanking"
+            ],
+            "title": "Method",
+            "default": "card"
+          }
+        },
+        "type": "object",
+        "title": "PayIn",
+        "description": "Simulated payment. The method is only shown in the receipt; no money moves."
+      },
       "ProfileUpdate": {
         "properties": {
           "name": {
@@ -1851,6 +1948,57 @@
           "confirmD": {
             "type": "boolean",
             "title": "Confirmd"
+          },
+          "advanceConfirmed": {
+            "type": "boolean",
+            "title": "Advanceconfirmed",
+            "default": false
+          },
+          "advancePaidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Advancepaidat"
+          },
+          "advanceTxn": {
+            "type": "string",
+            "title": "Advancetxn",
+            "default": ""
+          },
+          "remainingPaidAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remainingpaidat"
+          },
+          "remainingTxn": {
+            "type": "string",
+            "title": "Remainingtxn",
+            "default": ""
+          },
+          "deliveredAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deliveredat"
           },
           "deliverable": {
             "type": "string",

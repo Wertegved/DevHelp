@@ -1,8 +1,10 @@
 """Projects: the same state machine the frontend runs in app.js, now enforced on the server.
 
-clarifying -> ready (dev marks) -> ongoing (customer pays 50%) -> delivered (dev submits)
-           -> remaining 50% paid -> both confirm -> finished.   cancel is possible while live.
-Payments are simulated (flags only), exactly like the frontend."""
+clarifying -> ready (dev marks); customer may send the 50% advance any time while clarifying/ready;
+ready + advance paid -> ongoing (developer confirms receipt) -> delivered (developer declares the work finished)
+-> remaining 50% paid -> both confirm -> finished.   cancel is possible while live.
+Payments are simulated (flags, reference numbers and timestamps only). No money moves."""
+import secrets
 import uuid
 from datetime import datetime, timezone
 
@@ -13,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db import get_db
 from ..helpers import get_project, is_live, project_out, require_status, sys_msg
 from ..models import LIVE, Project, Role, Status, User
-from ..schemas import (AmountIn, DeliverIn, HistoryGroup, ProjectCreate, ProjectOut, ProjectUpdate,
+from ..schemas import (AmountIn, DeliverIn, HistoryGroup, PayIn, ProjectCreate, ProjectOut, ProjectUpdate,
                        RatingIn)
 from ..security import current_user, customer_only, developer_only
 
@@ -23,6 +25,17 @@ GROUPS = {
     "completed": [Status.finished],
     "cancelled": [Status.cancelled],
 }
+
+
+_METHODS = {"card": "card", "upi": "UPI", "netbanking": "net banking"}
+
+
+def _txn(kind: str) -> str:
+    return f"DH-{kind}-{secrets.token_hex(4).upper()}"
+
+
+def _money(p: Project) -> str:
+    return f"${float(p.amount) / 2:,.2f}"
 
 
 def _finish_if_done(p: Project, db: AsyncSession) -> None:
@@ -96,6 +109,8 @@ async def set_amount(pid: uuid.UUID, body: AmountIn, user: User = Depends(develo
                      db: AsyncSession = Depends(get_db)):
     p = await get_project(db, pid, user, lock=True)
     require_status(p, Status.clarifying, Status.ready)
+    if p.advance_paid:
+        raise HTTPException(409, "The amount is locked once the customer has paid the advance")
     p.amount = body.amount
     await db.commit()
     return project_out(p, user)
@@ -108,20 +123,43 @@ async def mark_ready(pid: uuid.UUID, user: User = Depends(developer_only), db: A
     if not float(p.amount) > 0:
         raise HTTPException(422, "Set an agreed amount first")
     p.status = Status.ready
-    sys_msg(db, p.id, "Requirements are ready. Waiting for the 50% advance payment.")
+    sys_msg(db, p.id, "Requirements are ready. The advance is already paid; the developer can now start development."
+            if p.advance_paid else "Requirements are ready. Waiting for the 50% advance payment.")
     await db.commit()
     return project_out(p, user)
 
 
 @router.post("/projects/{pid}/advance", response_model=ProjectOut)
-async def pay_advance(pid: uuid.UUID, user: User = Depends(customer_only), db: AsyncSession = Depends(get_db)):
+async def pay_advance(pid: uuid.UUID, body: PayIn | None = None, user: User = Depends(customer_only),
+                      db: AsyncSession = Depends(get_db)):
+    """Customer sends the 50% advance (simulated). Allowed from the start of the chat, so the customer
+    is never left without a payment option. Development only begins when the developer confirms receipt."""
     p = await get_project(db, pid, user, lock=True)
-    require_status(p, Status.ready)
+    require_status(p, Status.clarifying, Status.ready)
     if p.advance_paid:
         raise HTTPException(409, "Advance already paid")
+    if not float(p.amount) > 0:
+        raise HTTPException(422, "The developer has not set an amount yet")
     p.advance_paid = True
+    p.advance_paid_at = datetime.now(timezone.utc)
+    p.advance_txn = _txn("ADV")
+    sys_msg(db, p.id, f"Customer sent the 50% advance ({_money(p)}, {_METHODS[(body or PayIn()).method]}, "
+                      f"ref {p.advance_txn}). Waiting for the developer to confirm receipt"
+                      + (" and start." if p.status == Status.ready else "."))
+    await db.commit()
+    return project_out(p, user)
+
+
+@router.post("/projects/{pid}/start", response_model=ProjectOut)
+async def start_development(pid: uuid.UUID, user: User = Depends(developer_only), db: AsyncSession = Depends(get_db)):
+    """Developer confirms the advance has been received and begins work."""
+    p = await get_project(db, pid, user, lock=True)
+    require_status(p, Status.ready)
+    if not p.advance_paid:
+        raise HTTPException(409, "The customer has not paid the advance yet")
+    p.advance_confirmed = True
     p.status = Status.ongoing
-    sys_msg(db, p.id, "Advance payment (50%) marked as paid. Development can begin.")
+    sys_msg(db, p.id, "Developer confirmed the advance and started development.")
     await db.commit()
     return project_out(p, user)
 
@@ -129,23 +167,30 @@ async def pay_advance(pid: uuid.UUID, user: User = Depends(customer_only), db: A
 @router.post("/projects/{pid}/deliver", response_model=ProjectOut)
 async def deliver(pid: uuid.UUID, body: DeliverIn, user: User = Depends(developer_only),
                   db: AsyncSession = Depends(get_db)):
+    """Developer declares the work finished and sends it to the customer."""
     p = await get_project(db, pid, user, lock=True)
     require_status(p, Status.ongoing)
     p.deliverable = body.text.strip()
+    p.delivered_at = datetime.now(timezone.utc)
     p.status = Status.delivered
-    sys_msg(db, p.id, "Developer submitted the deliverable. Customer can now pay the remaining 50%.")
+    sys_msg(db, p.id, "Developer declared the work finished and sent the deliverable. "
+                      "Customer can review it and pay the remaining 50%.")
     await db.commit()
     return project_out(p, user)
 
 
 @router.post("/projects/{pid}/pay-remaining", response_model=ProjectOut)
-async def pay_remaining(pid: uuid.UUID, user: User = Depends(customer_only), db: AsyncSession = Depends(get_db)):
+async def pay_remaining(pid: uuid.UUID, body: PayIn | None = None, user: User = Depends(customer_only),
+                        db: AsyncSession = Depends(get_db)):
     p = await get_project(db, pid, user, lock=True)
     require_status(p, Status.delivered)
     if p.remaining_paid:
         raise HTTPException(409, "Remaining payment already marked as paid")
     p.remaining_paid = True
-    sys_msg(db, p.id, "Customer marked the remaining 50% as paid. Both parties must confirm payment.")
+    p.remaining_paid_at = datetime.now(timezone.utc)
+    p.remaining_txn = _txn("REM")
+    sys_msg(db, p.id, f"Customer sent the remaining 50% ({_money(p)}, {_METHODS[(body or PayIn()).method]}, "
+                      f"ref {p.remaining_txn}). Both parties must now confirm payment.")
     await db.commit()
     return project_out(p, user)
 

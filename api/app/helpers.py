@@ -47,6 +47,12 @@ def project_out(p: Project, viewer: User) -> ProjectOut:
         remaining_paid=p.remaining_paid,
         confirm_c=p.confirm_c,
         confirm_d=p.confirm_d,
+        advance_confirmed=p.advance_confirmed,
+        advance_paid_at=p.advance_paid_at,
+        advance_txn=p.advance_txn,
+        remaining_paid_at=p.remaining_paid_at,
+        remaining_txn=p.remaining_txn,
+        delivered_at=p.delivered_at,
         deliverable=p.deliverable,
         brief="" if is_c else p.brief,  # the analyzer is developer-only
         analysis=None if is_c else p.analysis,

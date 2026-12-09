@@ -19,6 +19,13 @@ The demo buttons on the landing page call `POST /auth/demo/{c1|c2|d1..d6}`. The 
 (it is `true` in `.env.example`). Restart the API after changing `.env`. Never enable it in production.
 Open the developer demo, then the Bakery website chat, and run the analyzer (it contains a dark vs bright colour conflict).
 
+## Payment flow (simulated, no real money moves)
+1. Developer sets the amount and marks requirements ready; the customer can pay the 50% advance at any time while clarifying or ready (`POST /projects/{id}/advance`, with a card/UPI/net-banking choice and a receipt).
+2. The developer confirms the advance and starts (`POST /projects/{id}/start`). The amount is locked once the advance is paid.
+3. The developer declares the work finished and sends it (`POST /projects/{id}/deliver`, with notes or a link).
+4. The customer reviews it and pays the remaining 50% (`POST /projects/{id}/pay-remaining`), then both confirm. The project becomes Finished and the customer can rate.
+Payments store a reference number and timestamp. New columns are added automatically at startup (`db.py` `migrate`), so an existing PostgreSQL database needs no manual step.
+
 ## Notes
 - Data lives in Postgres and files in Cloudinary. The browser keeps only the theme.
 - Chat and status refresh by polling every 4 s while the Chat page is visible.

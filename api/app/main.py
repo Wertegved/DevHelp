@@ -10,7 +10,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.sessions import SessionMiddleware
 
 from .config import settings
-from .db import Base, SessionLocal, engine
+from .db import Base, SessionLocal, engine, migrate
 from .routers import analysis, auth, messages, pages, projects, reports, users
 from .seed import seed_demo
 from .services import ai, cloud
@@ -28,6 +28,7 @@ async def lifespan(app: FastAPI):
     cloud.configure()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)  # swap for Alembic once the schema starts changing
+        await conn.run_sync(migrate)  # adds columns introduced after the first deploy
     if settings.enable_demo:
         async with SessionLocal() as db:
             await seed_demo(db)
