@@ -1,6 +1,7 @@
 """Database schema. Mirrors the objects the frontend keeps in localStorage:
 users, projects, messages (+ attachments), reports."""
 import enum
+import json
 import uuid
 from datetime import datetime, timezone
 
@@ -10,7 +11,36 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
 
-JSON_T = sa.JSON().with_variant(JSONB(), "postgresql")
+
+class JSONObject(sa.types.TypeDecorator):
+    """JSON(B) column holding a dict. Tolerates legacy rows where the object was stored as a JSON *string*
+    (double-encoded, or a text column): they are decoded on read, and only dicts can be written."""
+
+    impl = sa.JSON
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):
+        return dialect.type_descriptor(JSONB() if dialect.name == "postgresql" else sa.JSON())
+
+    def process_bind_param(self, value, dialect):
+        if isinstance(value, str):
+            value = json.loads(value)
+        if value is not None and not isinstance(value, dict):
+            raise TypeError(f"JSONObject expects a dict, got {type(value).__name__}")
+        return value
+
+    def process_result_value(self, value, dialect):
+        for _ in range(3):  # unwrap double/triple-encoded values
+            if not isinstance(value, str):
+                break
+            try:
+                value = json.loads(value)
+            except ValueError:
+                return None
+        return value if isinstance(value, dict) else None
+
+
+JSON_T = JSONObject()
 
 
 def utcnow() -> datetime:

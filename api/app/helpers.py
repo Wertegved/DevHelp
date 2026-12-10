@@ -4,8 +4,6 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-import json
-
 from .models import LIVE, Message, Project, Role, Sender, Status, User
 from .schemas import AttachmentOut, Counterpart, Hidden, MessageOut, ProjectOut
 
@@ -40,9 +38,6 @@ def project_out(p: Project, viewer: User) -> ProjectOut:
     other = p.developer if is_c else p.customer
 
     analysis = None if is_c else p.analysis
-
-    if isinstance(analysis, str):
-        analysis = json.loads(analysis)
 
     return ProjectOut(
         id=p.id,
