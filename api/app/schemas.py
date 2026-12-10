@@ -9,6 +9,7 @@ from pydantic.alias_generators import to_camel
 
 from .models import AttKind, Category, ReportKind, Role, Sender, Status
 
+import traceback
 
 class Camel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, from_attributes=True)
@@ -85,25 +86,29 @@ class Hidden(Camel):
 
 
 class ProjectOut(Camel):
-    id: uuid.UUID
-    customer_id: uuid.UUID
-    dev_id: uuid.UUID
-    name: str
-    desc: str
-    amount: float
-    status: Status
-    advance_paid: bool
-    remaining_paid: bool
-    confirm_c: bool
-    confirm_d: bool
-    deliverable: str
-    brief: str  # developers only (empty for customers)
-    analysis: dict | None  # developers only
-    rated: int | None
-    completed_at: datetime | None
-    created: datetime
-    hidden: Hidden
-    other: Counterpart
+    try:
+        id: uuid.UUID
+        customer_id: uuid.UUID
+        dev_id: uuid.UUID
+        name: str
+        desc: str
+        amount: float
+        status: Status
+        advance_paid: bool
+        remaining_paid: bool
+        confirm_c: bool
+        confirm_d: bool
+        deliverable: str
+        brief: str  # developers only (empty for customers)
+        analysis: dict | None  # developers only
+        rated: int | None
+        completed_at: datetime | None
+        created: datetime
+        hidden: Hidden
+        other: Counterpart
+    except Exception:
+        traceback.print_exc()
+        raise
 
 
 class ProjectCreate(Camel):
