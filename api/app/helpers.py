@@ -4,6 +4,8 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+import json
+
 from .models import LIVE, Message, Project, Role, Sender, Status, User
 from .schemas import AttachmentOut, Counterpart, Hidden, MessageOut, ProjectOut
 
@@ -32,9 +34,16 @@ def sys_msg(db: AsyncSession, pid: uuid.UUID, text: str) -> None:
     db.add(Message(project_id=pid, sender=Sender.system, text=text))
 
 
+
 def project_out(p: Project, viewer: User) -> ProjectOut:
     is_c = viewer.role == Role.customer
     other = p.developer if is_c else p.customer
+
+    analysis = None if is_c else p.analysis
+
+    if isinstance(analysis, str):
+        analysis = json.loads(analysis)
+
     return ProjectOut(
         id=p.id,
         customer_id=p.customer_id,
@@ -48,13 +57,17 @@ def project_out(p: Project, viewer: User) -> ProjectOut:
         confirm_c=p.confirm_c,
         confirm_d=p.confirm_d,
         deliverable=p.deliverable,
-        brief="" if is_c else p.brief,  # the analyzer is developer-only
-        analysis=None if is_c else p.analysis,
+        brief="" if is_c else p.brief,
+        analysis=analysis,
         rated=p.rated,
         completed_at=p.completed_at,
         created=p.created_at,
         hidden=Hidden(customer=p.hidden_customer, developer=p.hidden_developer),
-        other=Counterpart(id=other.id, name=other.name, email=None if is_c else other.email),
+        other=Counterpart(
+            id=other.id,
+            name=other.name,
+            email=None if is_c else other.email
+        ),
     )
 
 

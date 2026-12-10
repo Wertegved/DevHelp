@@ -100,7 +100,7 @@ class ProjectOut(Camel):
         confirm_d: bool
         deliverable: str
         brief: str  # developers only (empty for customers)
-        analysis: dict | None  # developers only
+        analysis: AnalysisOut | None
         rated: int | None
         completed_at: datetime | None
         created: datetime
